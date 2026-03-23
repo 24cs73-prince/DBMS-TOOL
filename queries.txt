@@ -1,0 +1,92 @@
+-- ============================================
+-- GROCERYGO — 14 DBMS QUERIES
+-- Paste in Supabase SQL Editor and run
+-- ============================================
+
+
+-- Q1: INNER JOIN — Orders with Customer Names
+SELECT o.id, c.name, o.total_amount, o.status
+FROM orders o
+INNER JOIN customers c ON o.customer_id = c.id;
+
+
+-- Q2: LEFT JOIN — Products with Category
+SELECT p.name, p.price, COALESCE(c.name, 'None') AS category
+FROM products p
+LEFT JOIN categories c ON p.category_id = c.id;
+
+
+-- Q3: GROUP BY + SUM — Revenue per Customer
+SELECT c.name, SUM(o.total_amount) AS total_spent
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+GROUP BY c.name;
+
+
+-- Q4: GROUP BY + HAVING — Customers Spent > 500
+SELECT c.name, SUM(o.total_amount) AS total
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+GROUP BY c.name
+HAVING SUM(o.total_amount) > 500;
+
+
+-- Q5: COUNT + GROUP BY — Orders per Status
+SELECT status, COUNT(*) AS total
+FROM orders
+GROUP BY status;
+
+
+-- Q6: AVG — Average Order Value
+SELECT ROUND(AVG(total_amount), 2) AS avg_value
+FROM orders;
+
+
+-- Q7: MAX + MIN — Price Range
+SELECT MAX(price) AS highest, MIN(price) AS lowest
+FROM products;
+
+
+-- Q8: ORDER BY + LIMIT — Top 3 Expensive Products
+SELECT name, price
+FROM products
+ORDER BY price DESC
+LIMIT 3;
+
+
+-- Q9: BETWEEN — Orders in Date Range
+SELECT id, order_date, total_amount
+FROM orders
+WHERE order_date BETWEEN '2026-03-01' AND '2026-03-15';
+
+
+-- Q10: LIKE — Search Product by Name
+SELECT name, price
+FROM products
+WHERE name ILIKE '%milk%';
+
+
+-- Q11: DISTINCT — Unique Cities
+SELECT DISTINCT city FROM customers;
+
+
+-- Q12: Subquery — Products Never Ordered
+SELECT name, price FROM products
+WHERE id NOT IN (SELECT DISTINCT product_id FROM order_items);
+
+
+-- Q13: CASE WHEN — Order Size Label
+SELECT id, total_amount,
+  CASE
+    WHEN total_amount < 400 THEN 'Small'
+    WHEN total_amount < 800 THEN 'Medium'
+    ELSE 'Large'
+  END AS size
+FROM orders;
+
+
+-- Q14: Multi JOIN — Order Details with Payment
+SELECT o.id, c.name, o.total_amount, p.payment_method
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN payments p ON o.id = p.order_id;

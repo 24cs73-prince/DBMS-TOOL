@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GroceryGo - Modern Grocery Management System built with Supabase">
+    <title>GroceryGo — Grocery Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ====== NAVBAR ====== -->
+<nav class="navbar">
+    <a href="#" class="navbar-brand" onclick="navigateTo('home')">
+        <div class="logo-icon">🛒</div>
+        <span class="brand-text">GroceryGo</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#" data-page="home" class="active" onclick="navigateTo('home')">🏠 Home</a></li>
+        <li><a href="#" data-page="customers" onclick="navigateTo('customers')">👥 Customers</a></li>
+        <li><a href="#" data-page="products" onclick="navigateTo('products')">📦 Products</a></li>
+        <li><a href="#" data-page="orders" onclick="navigateTo('orders')">🛍️ Place Order</a></li>
+        <li><a href="#" data-page="dashboard" onclick="navigateTo('dashboard')">📊 Dashboard</a></li>
+        <li><a href="#" data-page="queries" onclick="navigateTo('queries')">💾 DBMS Queries</a></li>
+    </ul>
+    <button class="mobile-toggle" onclick="toggleMobileNav()">☰</button>
+</nav>
+
+<!-- ====== MAIN CONTENT ====== -->
+<main class="main-content">
+
+    <!-- ===== HOME PAGE ===== -->
+    <section id="page-home" class="page-section active">
+        <div class="hero">
+            <h1>Welcome to <span class="highlight">GroceryGo</span></h1>
+            <p>A modern grocery management system — browse products, manage customers, place orders, and explore DBMS queries in action.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon green">👥</div>
+                <div class="stat-info">
+                    <h3 id="stat-customers">0</h3>
+                    <p>Total Customers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">📦</div>
+                <div class="stat-info">
+                    <h3 id="stat-products">0</h3>
+                    <p>Total Products</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">🛍️</div>
+                <div class="stat-info">
+                    <h3 id="stat-orders">0</h3>
+                    <p>Total Orders</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">💰</div>
+                <div class="stat-info">
+                    <h3 id="stat-revenue">₹0</h3>
+                    <p>Total Revenue</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding:2.5rem;">
+            <h3 style="margin-bottom:0.75rem;">🚀 Quick Start</h3>
+            <p style="color:var(--text-secondary); max-width:500px; margin:0 auto 1.5rem;">Add your Supabase credentials in <code style="color:var(--green-primary);">js/config.js</code>, run the <code style="color:var(--green-primary);">schema.sql</code> in your Supabase SQL editor, and you're ready to go!</p>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="navigateTo('customers')">👥 Manage Customers</button>
+                <button class="btn btn-secondary" onclick="navigateTo('queries')">💾 Explore Queries</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CUSTOMERS PAGE ===== -->
+    <section id="page-customers" class="page-section">
+        <div class="section-header">
+            <h2><span class="icon">👥</span> Manage Customers</h2>
+        </div>
+        <!-- Add Customer Form -->
+        <div class="glass-card" style="margin-bottom:1.5rem;">
+            <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--green-primary);">➕ Add New Customer</h3>
+            <form id="customerForm" onsubmit="addCustomer(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="custName" placeholder="Enter name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="custEmail" placeholder="Enter email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="custPhone" placeholder="Enter phone">
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="custCity" placeholder="Enter city" value="Ahmedabad">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Address</label>
+                        <input type="text" id="custAddress" placeholder="Enter address">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">➕ Add Customer</button>
+            </form>
+        </div>
+        <!-- Customers Table -->
+        <div class="glass-card">
+            <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--text-secondary);">📋 Existing Customers</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <tr><td colspan="6" class="empty-state"><p>Loading customers...</p></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PRODUCTS PAGE ===== -->
+    <section id="page-products" class="page-section">
+        <div class="section-header">
+            <h2><span class="icon">📦</span> Product Catalog</h2>
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="productSearch" placeholder="Search products..." oninput="filterProducts()">
+            </div>
+        </div>
+        <!-- Category Filter -->
+        <div class="category-pills" id="categoryPills">
+            <button class="category-pill active" data-cat="all" onclick="filterByCategory('all')">All</button>
+        </div>
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid">
+            <div class="empty-state"><div class="empty-icon">📦</div><p>Loading products...</p></div>
+        </div>
+    </section>
+
+    <!-- ===== PLACE ORDER PAGE ===== -->
+    <section id="page-orders" class="page-section">
+        <div class="section-header">
+            <h2><span class="icon">🛍️</span> Place Order</h2>
+        </div>
+        <div class="glass-card" style="margin-bottom:1.5rem;">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Select Customer *</label>
+                    <select id="orderCustomer">
+                        <option value="">-- Choose customer --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="orderPayment">
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash on Delivery</option>
+                        <option value="Wallet">Wallet</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="order-builder">
+            <div class="glass-card">
+                <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--text-secondary);">📦 Select Products</h3>
+                <div class="search-bar" style="margin-bottom:1rem;">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="orderProductSearch" placeholder="Search products..." oninput="filterOrderProducts()">
+                </div>
+                <div class="order-items-list" id="orderProductList">
+                    <p style="color:var(--text-muted); text-align:center; padding:2rem;">Loading products...</p>
+                </div>
+            </div>
+            <div class="order-summary-box">
+                <h3>🧾 Order Summary</h3>
+                <div id="orderSummaryItems"></div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="orderTotal">₹0.00</span>
+                </div>
+                <button class="btn btn-primary" style="width:100%; margin-top:1rem; justify-content:center;" onclick="placeOrder()">
+                    🛒 Place Order
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section id="page-dashboard" class="page-section">
+        <div class="section-header">
+            <h2><span class="icon">📊</span> Orders Dashboard</h2>
+        </div>
+        <!-- Dashboard Stats -->
+        <div class="stats-grid" style="margin-bottom:1.5rem;">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(250,204,21,0.12);color:var(--yellow);">⏳</div>
+                <div class="stat-info">
+                    <h3 id="dash-pending">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(59,130,246,0.12);color:var(--blue);">✅</div>
+                <div class="stat-info">
+                    <h3 id="dash-confirmed">0</h3>
+                    <p>Confirmed</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">🚚</div>
+                <div class="stat-info">
+                    <h3 id="dash-delivered">0</h3>
+                    <p>Delivered</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(239,68,68,0.12);color:var(--red);">❌</div>
+                <div class="stat-info">
+                    <h3 id="dash-cancelled">0</h3>
+                    <p>Cancelled</p>
+                </div>
+            </div>
+        </div>
+        <!-- Order Cards -->
+        <div class="order-cards" id="orderCardsContainer">
+            <div class="empty-state"><div class="empty-icon">📊</div><p>Loading orders...</p></div>
+        </div>
+    </section>
+
+    <!-- ===== DBMS QUERIES PAGE ===== -->
+    <section id="page-queries" class="page-section">
+        <div class="section-header">
+            <h2><span class="icon">💾</span> DBMS Queries</h2>
+            <span style="color:var(--text-muted); font-size:0.85rem;">14 queries covering key SQL concepts</span>
+        </div>
+        <div class="queries-list" id="queriesList">
+            <!-- Populated by queries.js -->
+        </div>
+    </section>
+
+</main>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/customers.js"></script>
+<script src="js/products.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/queries.js"></script>
+
+</body>
+</html>
